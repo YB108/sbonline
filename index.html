@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Savings Account - Bharat Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .form-step {
+            display: none;
+        }
+        .form-step.active {
+            display: block;
+        }
+        .loader {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3b82f6; /* Blue color for loader */
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .pin-input {
+            width: 40px;
+            height: 40px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+        /* Modal styles */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 50; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5); 
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            padding: 2rem;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 0.75rem;
+            position: relative;
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .close-btn {
+            color: #aaa;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close-btn:hover,
+        .close-btn:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-md bg-white rounded-xl shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-red-600 to-blue-700 p-6 text-white text-center">
+            <img src="https://www.bharatbank.com/images/logo.png" alt="Bharat Bank Logo" class="h-12 mx-auto mb-4 rounded-lg" onerror="this.onerror=null;this.src='https://placehold.co/200x50/ffffff/000000?text=Bharat+Bank';">
+            <h1 class="text-2xl font-bold">Open Savings Account Online</h1>
+            <p class="text-blue-200 mt-1">Instant, Secure, and Paperless</p>
+        </header>
+
+        <!-- Progress Bar -->
+        <div id="progress-container" class="p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-gray-500" id="progress-text">Step 1 of 6: Mobile Verification</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 16%"></div>
+            </div>
+        </div>
+
+        <main class="p-6 md:p-8">
+            <form id="account-opening-form">
+                <!-- Step 1-3: Mobile, OTP, Personal Details (unchanged) -->
+                 <div id="step-1" class="form-step active"><h2 class="text-xl font-semibold text-gray-800 mb-2">Verify Your Mobile Number</h2><p class="text-gray-600 mb-6">We'll send a verification code to your phone.</p><div><label for="mobile" class="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label><div class="flex items-center border-2 border-gray-200 rounded-lg focus-within:border-blue-500"><span class="pl-3 text-gray-500">+91</span><input type="tel" id="mobile" name="mobile" class="w-full p-3 border-0 focus:ring-0" placeholder="98765 43210" maxlength="10"></div><p id="mobile-error" class="text-red-500 text-sm mt-1 hidden"></p></div><button type="button" id="send-mobile-otp" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-6 hover:bg-blue-700 transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg"><span class="button-text">Send OTP</span><div class="loader hidden ml-2"></div></button></div>
+                <div id="step-2" class="form-step"><h2 class="text-xl font-semibold text-gray-800 mb-2">Enter OTP</h2><p class="text-gray-600 mb-6">Enter the 6-digit code sent to your mobile.</p><div><label for="mobile-otp" class="block text-sm font-medium text-gray-700 mb-1">Verification Code</label><input type="text" id="mobile-otp" name="mobile-otp" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500" placeholder="_ _ _ _ _ _" maxlength="6"><p id="mobile-otp-error" class="text-red-500 text-sm mt-1 hidden"></p></div><button type="button" id="verify-mobile-otp" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-6 hover:bg-blue-700 transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg"><span class="button-text">Verify & Proceed</span><div class="loader hidden ml-2"></div></button></div>
+                <div id="step-3" class="form-step"><h2 class="text-xl font-semibold text-gray-800 mb-2">Your Details</h2><p class="text-gray-600 mb-6">Tell us a bit about yourself.</p><div class="space-y-4"><div><label for="name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label><input type="text" id="name" name="name" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500" placeholder="e.g., Rohan Kumar"><p id="name-error" class="text-red-500 text-sm mt-1 hidden"></p></div><div><label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email ID</label><input type="email" id="email" name="email" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500" placeholder="e.g., rohan.k@example.com"><p id="email-error" class="text-red-500 text-sm mt-1 hidden"></p></div><div><label class="block text-sm font-medium text-gray-700 mb-2">Type of Account</label><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><label class="p-4 border-2 border-gray-200 rounded-lg cursor-pointer has-[:checked]:bg-sky-100 has-[:checked]:border-blue-500"><input type="radio" name="account-type" value="regular" class="sr-only" checked><span class="font-semibold text-gray-800">Regular Savings</span><p class="text-sm text-gray-500">Min. Balance: ₹1,000</p></label><label class="p-4 border-2 border-gray-200 rounded-lg cursor-pointer has-[:checked]:bg-sky-100 has-[:checked]:border-blue-500"><input type="radio" name="account-type" value="premium" class="sr-only"><span class="font-semibold text-gray-800">Premium Savings</span><p class="text-sm text-gray-500">Min. Balance: ₹25,000</p></label></div></div></div><button type="button" id="submit-details" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-6 hover:bg-blue-700 transition duration-300 shadow-md hover:shadow-lg">Next</button></div>
+                
+                <!-- Step 4: Aadhaar -->
+                <div id="step-4" class="form-step"><h2 class="text-xl font-semibold text-gray-800 mb-2">Aadhaar Verification</h2><p class="text-gray-600 mb-6">Please enter your 12-digit Aadhaar number for e-KYC.</p><div><label for="aadhaar" class="block text-sm font-medium text-gray-700 mb-1">Aadhaar Number</label><input type="text" id="aadhaar" name="aadhaar" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500" placeholder="XXXX XXXX XXXX" maxlength="14"><p id="aadhaar-error" class="text-red-500 text-sm mt-1 hidden"></p></div><button type="button" id="send-aadhaar-otp" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-6 hover:bg-blue-700 transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg"><span class="button-text">Send OTP</span><div class="loader hidden ml-2"></div></button></div>
+
+                <!-- Step 5: Aadhaar OTP -->
+                <div id="step-5" class="form-step"><h2 class="text-xl font-semibold text-gray-800 mb-2">Enter Aadhaar OTP</h2><p class="text-gray-600 mb-6">Enter the 6-digit code sent to your Aadhaar-linked mobile.</p><div><label for="aadhaar-otp" class="block text-sm font-medium text-gray-700 mb-1">Verification Code</label><input type="text" id="aadhaar-otp" name="aadhaar-otp" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500" placeholder="_ _ _ _ _ _" maxlength="6"><p id="aadhaar-otp-error" class="text-red-500 text-sm mt-1 hidden"></p></div><button type="button" id="verify-aadhaar-otp" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-6 hover:bg-blue-700 transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg"><span class="button-text">Verify</span><div class="loader hidden ml-2"></div></button></div>
+
+                <!-- Step 6: PAN Verification -->
+                <div id="step-6" class="form-step">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2">PAN Verification</h2>
+                    <p class="text-gray-600 mb-6">Please enter your 10-digit PAN number.</p>
+                    <div>
+                        <label for="pan" class="block text-sm font-medium text-gray-700 mb-1">PAN Number</label>
+                        <input type="text" id="pan" name="pan" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500 uppercase" maxlength="10">
+                        <p id="pan-error" class="text-red-500 text-sm mt-1 hidden"></p>
+                    </div>
+                    <div id="pan-details" class="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 hidden">
+                        <p class="text-sm text-gray-500">Name</p>
+                        <p id="pan-name" class="font-semibold text-gray-800"></p>
+                        <p class="text-sm text-gray-500 mt-2">Date of Birth</p>
+                        <p id="pan-dob" class="font-semibold text-gray-800"></p>
+                    </div>
+                    <button type="button" id="submit-pan" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-6 hover:bg-blue-700 transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
+                        <span class="button-text">Submit</span>
+                        <div class="loader hidden ml-2"></div>
+                    </button>
+                </div>
+
+                <!-- Step 7: Nominee Question -->
+                <div id="step-7" class="form-step"><h2 class="text-xl font-semibold text-gray-800 mb-2">Add a Nominee</h2><p class="text-gray-600 mb-6">Protect your loved ones by adding a nominee to your account.</p><div class="flex flex-col space-y-4"><button type="button" id="add-nominee-yes" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md hover:shadow-lg">Yes, Add Nominee</button><button type="button" id="add-nominee-no" class="w-full bg-gray-200 text-gray-800 font-bold py-3 px-4 rounded-lg hover:bg-gray-300 transition duration-300 shadow-md hover:shadow-lg">No, I'll do it later</button></div></div>
+
+                <!-- Step 8: Nominee Details -->
+                <div id="step-8" class="form-step"><h2 class="text-xl font-semibold text-gray-800 mb-2">Nominee Details</h2><p class="text-gray-600 mb-6">Please provide the details of your nominee.</p><div class="space-y-4"><div><label for="nominee-name" class="block text-sm font-medium text-gray-700 mb-1">Nominee Full Name</label><input type="text" id="nominee-name" name="nominee-name" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500" placeholder="e.g., Priya Sharma"><p id="nominee-name-error" class="text-red-500 text-sm mt-1 hidden"></p></div><div><label for="nominee-relation" class="block text-sm font-medium text-gray-700 mb-1">Relationship</label><input type="text" id="nominee-relation" name="nominee-relation" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500" placeholder="e.g., Spouse, Mother, Son"><p id="nominee-relation-error" class="text-red-500 text-sm mt-1 hidden"></p></div></div><button type="button" id="submit-nominee" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-6 hover:bg-blue-700 transition duration-300 shadow-md hover:shadow-lg">Submit & Create Account</button></div>
+
+                <!-- Step 9: Success -->
+                <div id="step-9" class="form-step text-center">
+                    <svg class="w-20 h-20 text-blue-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Account Created Successfully!</h2>
+                    <p class="text-gray-600 mb-6">Welcome to Bharat Bank, <span id="user-name" class="font-semibold"></span>!</p>
+                    <div class="bg-gray-50 rounded-lg p-4 text-left space-y-3 mb-6 border border-gray-200"><div><p class="text-sm text-gray-500">Account Number</p><p id="account-number" class="text-lg font-mono font-semibold text-gray-800 tracking-wider"></p></div><div><p class="text-sm text-gray-500">CIF Number</p><p id="cif-number" class="text-lg font-mono font-semibold text-gray-800 tracking-wider"></p></div></div>
+                    <div class="bg-sky-100 rounded-lg p-4 text-left space-y-3 mb-6 border border-sky-200"><h3 class="font-semibold text-sky-800">Your Debit Card</h3><p class="text-sm text-sky-700">Your Digital Debit Card is ready in the Mobile Banking app. Your physical card will be delivered within 48 working hours.</p></div>
+                    <div class="space-y-4">
+                        <button type="button" id="fund-account-btn" class="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-red-700 transition duration-300 block shadow-md hover:shadow-lg">Fund Your Account Now</button>
+                        <button type="button" id="video-kyc-btn" class="w-full bg-orange-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-orange-600 transition duration-300 block shadow-md hover:shadow-lg text-center">Initiate Video KYC</button>
+                        <button type="button" id="download-app-btn" class="w-full bg-blue-800 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-900 transition duration-300 block shadow-md hover:shadow-lg text-center">Download Mobile App</button>
+                        <button type="button" id="apply-loan-btn" class="w-full bg-sky-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-sky-600 transition duration-300 block shadow-md hover:shadow-lg text-center">Apply for Loan</button>
+                        <button type="button" id="refer-win-btn" class="w-full bg-gray-700 text-white font-bold py-3 px-4 rounded-lg hover:bg-gray-800 transition duration-300 block shadow-md hover:shadow-lg text-center">Refer & Win</button>
+                    </div>
+                    <div class="mt-6 pt-4 border-t text-left">
+                         <h3 class="font-semibold text-gray-700 mb-2 text-center">Need Help?</h3>
+                         <div class="flex items-center justify-center space-x-6 text-sm">
+                            <a href="tel:02288880000" class="flex items-center text-gray-600 hover:text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.518.758a10.024 10.024 0 006.46 6.46l.758-1.518a1 1 0 011.06-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path></svg>
+                                02288880000
+                            </a>
+                             <a href="mailto:support@bcb.com" class="flex items-center text-gray-600 hover:text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path></svg>
+                                support@bcb.com
+                            </a>
+                         </div>
+                    </div>
+                </div>
+
+                <!-- Step 10: BPay UI -->
+                <div id="step-10" class="form-step">
+                    <div class="text-center">
+                        <div class="text-center mb-4"><span class="text-5xl font-bold text-blue-700">B</span><span class="text-4xl font-semibold text-red-600">Pay</span></div>
+                        <p class="text-gray-600">Paying</p>
+                        <p class="text-lg font-semibold text-gray-800">Bharat Bank</p>
+                        <p class="text-sm text-gray-500">onlinesb@bharatbank</p>
+                        <div class="my-8"><p class="text-5xl font-light text-gray-900" id="bpay-amount"></p></div>
+                        <button type="button" id="bpay-pay-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md hover:shadow-lg">Pay</button>
+                    </div>
+                </div>
+
+                <!-- Step 11: UPI Pin UI -->
+                <div id="step-11" class="form-step"><h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">Enter UPI PIN</h2><div class="flex justify-center space-x-2 mb-6"><input type="password" class="pin-input border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none" maxlength="1"><input type="password" class="pin-input border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none" maxlength="1"><input type="password" class="pin-input border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none" maxlength="1"><input type="password" class="pin-input border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none" maxlength="1"></div><button type="button" id="submit-pin-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md hover:shadow-lg flex items-center justify-center"><span class="button-text">Submit</span><div class="loader hidden ml-2"></div></button></div>
+
+                <!-- Step 12: Payment Success -->
+                <div id="step-12" class="form-step text-center py-12"><svg class="w-20 h-20 text-green-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><h2 class="text-2xl font-bold text-gray-800">Payment Successful!</h2></div>
+            </form>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="app-download-modal" class="modal"><div class="modal-content"><span class="close-btn" data-modal="app-download-modal">&times;</span><h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">Which device are you using?</h2><div class="flex flex-col space-y-4 mt-6"><a href="https://play.google.com/store/apps/details?id=in.co.bharatbank.nexa&hl=en_IN" target="_blank" class="w-full bg-green-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-600 transition duration-300 block shadow-md hover:shadow-lg text-center">Android</a><a href="https://apps.apple.com/in/app/bharat-bank/id1327452699" target="_blank" class="w-full bg-gray-800 text-white font-bold py-3 px-4 rounded-lg hover:bg-black transition duration-300 block shadow-md hover:shadow-lg text-center">iOS</a></div></div></div>
+    <div id="loan-modal" class="modal"><div class="modal-content"><span class="close-btn" data-modal="loan-modal">&times;</span><h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">Apply for a Loan</h2><p class="text-center text-gray-600 mb-6">Select the type of loan you need.</p><div class="space-y-3" id="loan-types"></div><div id="loan-amount-section" class="mt-4 hidden"><label for="loan-amount" class="block text-sm font-medium text-gray-700 mb-1">Required Loan Amount (₹)</label><input type="number" id="loan-amount" name="loan-amount" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500" placeholder="e.g., 500000"><p id="loan-amount-error" class="text-red-500 text-sm mt-1 hidden"></p></div><button type="button" id="submit-loan-app" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-6 hover:bg-blue-700 transition duration-300 shadow-md hover:shadow-lg">Apply Now</button></div></div>
+    <div id="loan-status-modal" class="modal"><div class="modal-content text-center" id="loan-status-content"></div></div>
+    <div id="refer-modal" class="modal"><div class="modal-content"><span class="close-btn" data-modal="refer-modal">&times;</span><div id="refer-content"></div></div></div>
+    <div id="video-kyc-modal" class="modal"><div class="modal-content"><span class="close-btn" data-modal="video-kyc-modal">&times;</span><div id="video-kyc-content"></div></div></div>
+
+
+    <script>
+        const steps = document.querySelectorAll('.form-step');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const progressContainer = document.getElementById('progress-container');
+        let currentStep = 0;
+
+        const progressMap = [
+            { width: '16%', text: 'Step 1 of 6: Mobile Verification' },
+            { width: '16%', text: 'Step 1 of 6: Mobile Verification' },
+            { width: '32%', text: 'Step 2 of 6: Personal Details' },
+            { width: '48%', text: 'Step 3 of 6: Aadhaar e-KYC' },
+            { width: '48%', text: 'Step 3 of 6: Aadhaar e-KYC' },
+            { width: '64%', text: 'Step 4 of 6: PAN Verification' },
+            { width: '80%', text: 'Step 5 of 6: Add Nominee' },
+            { width: '80%', text: 'Step 5 of 6: Add Nominee' },
+            { width: '100%', text: 'Step 6 of 6: Account Ready' }
+        ];
+
+        function showStep(stepIndex) {
+            steps.forEach((step, index) => step.classList.toggle('active', index === stepIndex));
+            const progress = progressMap[stepIndex];
+            if (progress) {
+                progressContainer.style.display = 'block';
+                progressBar.style.width = progress.width;
+                progressText.textContent = progress.text;
+            } else {
+                 progressContainer.style.display = 'none';
+            }
+            currentStep = stepIndex;
+        }
+
+        function showError(inputId, message) {
+            const el = document.getElementById(`${inputId}-error`);
+            el.textContent = message;
+            el.classList.remove('hidden');
+            document.getElementById(inputId).classList.add('border-red-500');
+        }
+
+        function clearError(inputId) {
+            document.getElementById(`${inputId}-error`).classList.add('hidden');
+            document.getElementById(inputId).classList.remove('border-red-500');
+        }
+
+        function toggleButtonLoader(buttonId, show) {
+            const button = document.getElementById(buttonId);
+            const text = button.querySelector('.button-text');
+            const loader = button.querySelector('.loader');
+            if (show) {
+                if(text) text.classList.add('hidden');
+                if(loader) loader.classList.remove('hidden');
+                button.disabled = true;
+            } else {
+                if(text) text.classList.remove('hidden');
+                if(loader) loader.classList.add('hidden');
+                button.disabled = false;
+            }
+        }
+
+        function finalizeAccountCreation() {
+            document.getElementById('user-name').textContent = document.getElementById('name').value.split(' ')[0];
+            document.getElementById('account-number').textContent = Math.floor(100000000000 + Math.random() * 900000000000);
+            document.getElementById('cif-number').textContent = Math.floor(100000000 + Math.random() * 900000000);
+            showStep(8);
+        }
+        
+        // --- Event Listeners ---
+        document.getElementById('send-mobile-otp').addEventListener('click', () => {
+            const mobileInput = document.getElementById('mobile');
+            clearError('mobile');
+            if (mobileInput.value.length !== 10 || !/^\d{10}$/.test(mobileInput.value)) {
+                showError('mobile', 'Please enter a valid 10-digit mobile number.');
+                return;
+            }
+            toggleButtonLoader('send-mobile-otp', true);
+            setTimeout(() => {
+                toggleButtonLoader('send-mobile-otp', false);
+                showStep(1);
+                setTimeout(() => { document.getElementById('mobile-otp').value = Math.floor(100000 + Math.random() * 900000); }, 1500);
+            }, 1000);
+        });
+
+        document.getElementById('verify-mobile-otp').addEventListener('click', () => {
+            if (document.getElementById('mobile-otp').value.length !== 6) { showError('mobile-otp', 'Please enter the 6-digit OTP.'); return; }
+            toggleButtonLoader('verify-mobile-otp', true);
+            setTimeout(() => { toggleButtonLoader('verify-mobile-otp', false); showStep(2); }, 1000);
+        });
+
+        document.getElementById('submit-details').addEventListener('click', () => {
+            let isValid = true;
+            if (document.getElementById('name').value.trim() === '') { showError('name', 'Full name is required.'); isValid = false; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('email').value)) { showError('email', 'Please enter a valid email address.'); isValid = false; }
+            if (isValid) showStep(3);
+        });
+
+        document.getElementById('aadhaar').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\s/g, '').replace(/(\d{4})(?=\d)/g, '$1 '); });
+        
+        document.getElementById('send-aadhaar-otp').addEventListener('click', () => {
+            if (document.getElementById('aadhaar').value.replace(/\s/g, '').length !== 12) { showError('aadhaar', 'Please enter a valid 12-digit Aadhaar number.'); return; }
+            toggleButtonLoader('send-aadhaar-otp', true);
+            setTimeout(() => {
+                toggleButtonLoader('send-aadhaar-otp', false);
+                showStep(4);
+                setTimeout(() => { document.getElementById('aadhaar-otp').value = Math.floor(100000 + Math.random() * 900000); }, 1500);
+            }, 1000);
+        });
+
+        document.getElementById('verify-aadhaar-otp').addEventListener('click', () => {
+             if (document.getElementById('aadhaar-otp').value.length !== 6) { showError('aadhaar-otp', 'Please enter the 6-digit OTP.'); return; }
+            toggleButtonLoader('verify-aadhaar-otp', true);
+            setTimeout(() => {
+                toggleButtonLoader('verify-aadhaar-otp', false);
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                let pan = '';
+                for(let i=0; i<5; i++) pan += chars.charAt(Math.floor(Math.random() * chars.length));
+                pan += Math.floor(Math.random() * 9000) + 1000;
+                pan += chars.charAt(Math.floor(Math.random() * chars.length));
+                document.getElementById('pan').value = pan;
+                showStep(5);
+            }, 1000);
+        });
+
+        document.getElementById('submit-pan').addEventListener('click', () => {
+            const panInput = document.getElementById('pan');
+            clearError('pan');
+            if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(panInput.value)) {
+                showError('pan', 'Please enter a valid PAN number.');
+                return;
+            }
+            toggleButtonLoader('submit-pan', true);
+            document.getElementById('pan-name').textContent = document.getElementById('name').value;
+            const start = new Date(1970, 0, 1);
+            const end = new Date(2004, 11, 31);
+            const dob = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+            document.getElementById('pan-dob').textContent = dob.toLocaleDateString('en-GB');
+            document.getElementById('pan-details').classList.remove('hidden');
+            
+            setTimeout(() => {
+                toggleButtonLoader('submit-pan', false);
+                showStep(6);
+            }, 2500);
+        });
+
+        document.getElementById('add-nominee-yes').addEventListener('click', () => showStep(7));
+        document.getElementById('add-nominee-no').addEventListener('click', finalizeAccountCreation);
+        document.getElementById('submit-nominee').addEventListener('click', () => {
+            let isValid = true;
+            if (document.getElementById('nominee-name').value.trim() === '') { showError('nominee-name', 'Nominee name is required.'); isValid = false; }
+            if (document.getElementById('nominee-relation').value.trim() === '') { showError('nominee-relation', 'Relationship is required.'); isValid = false; }
+            if (isValid) finalizeAccountCreation();
+        });
+        
+        // --- Payment Flow ---
+        document.getElementById('fund-account-btn').addEventListener('click', () => {
+            const accType = document.querySelector('input[name="account-type"]:checked').value;
+            const amount = accType === 'regular' ? 1000 : 25000;
+            const fAmount = `₹${amount.toLocaleString('en-IN')}`;
+            document.getElementById('bpay-amount').textContent = fAmount;
+            document.getElementById('bpay-pay-btn').textContent = `Pay ${fAmount}`;
+            showStep(9);
+        });
+        document.getElementById('bpay-pay-btn').addEventListener('click', () => showStep(10));
+        document.getElementById('submit-pin-btn').addEventListener('click', () => {
+            toggleButtonLoader('submit-pin-btn', true);
+            setTimeout(() => {
+                toggleButtonLoader('submit-pin-btn', false);
+                showStep(11);
+                setTimeout(() => {
+                    showStep(8);
+                    const fundBtn = document.getElementById('fund-account-btn');
+                    fundBtn.textContent = 'Account Funded Successfully';
+                    fundBtn.disabled = true;
+                    fundBtn.classList.replace('bg-red-600', 'bg-green-600');
+                    fundBtn.classList.add('cursor-not-allowed');
+                }, 2000);
+            }, 1500);
+        });
+        
+        const pinInputs = document.querySelectorAll('.pin-input');
+        pinInputs.forEach((input, i) => {
+            input.addEventListener('keyup', (e) => {
+                if (e.key >= 0 && e.key <= 9 && i < pinInputs.length - 1) pinInputs[i + 1].focus();
+                else if (e.key === 'Backspace' && i > 0) pinInputs[i - 1].focus();
+            });
+        });
+
+        // --- Modal Logic ---
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        document.getElementById('download-app-btn').onclick = () => openModal('app-download-modal');
+        document.getElementById('apply-loan-btn').onclick = () => openModal('loan-modal');
+        document.getElementById('refer-win-btn').onclick = () => openModal('refer-modal');
+        document.getElementById('video-kyc-btn').onclick = () => {
+            startVideoKYC();
+            openModal('video-kyc-modal');
+        };
+        
+        document.querySelectorAll('.close-btn').forEach(btn => btn.onclick = () => closeModal(btn.dataset.modal));
+        window.onclick = (e) => { if (e.target.classList.contains('modal')) e.target.classList.remove('active'); };
+
+        // Loan Modal
+        const loanTypes = ["Personal Loan", "Home Loan", "Education Loan", "Vehicle Loan", "Consumer Loan", "Business Loan", "MSME Loan"];
+        const loanTypesContainer = document.getElementById('loan-types');
+        loanTypes.forEach(type => {
+            loanTypesContainer.innerHTML += `<label class="flex items-center p-3 border-2 rounded-lg cursor-pointer hover:bg-gray-50 has-[:checked]:bg-sky-100 has-[:checked]:border-blue-500"><input type="radio" name="loan-type" value="${type}" class="mr-3 h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"><span class="font-medium text-gray-700">${type}</span></label>`;
+        });
+        
+        const loanAmountSection = document.getElementById('loan-amount-section');
+        loanTypesContainer.addEventListener('change', () => {
+            if (document.querySelector('input[name="loan-type"]:checked')) {
+                loanAmountSection.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('submit-loan-app').addEventListener('click', () => {
+            if (!document.querySelector('input[name="loan-type"]:checked')) return;
+
+            const loanAmountInput = document.getElementById('loan-amount');
+            const loanAmountError = document.getElementById('loan-amount-error');
+            const amount = parseFloat(loanAmountInput.value);
+
+            loanAmountError.classList.add('hidden');
+            loanAmountInput.classList.remove('border-red-500');
+
+            if (isNaN(amount) || amount <= 0) {
+                loanAmountError.textContent = 'Please enter a valid loan amount.';
+                loanAmountError.classList.remove('hidden');
+                loanAmountInput.classList.add('border-red-500');
+                return;
+            }
+
+            if (amount > 10000000) {
+                closeModal('loan-modal');
+                const statusContent = document.getElementById('loan-status-content');
+                statusContent.innerHTML = `
+                    <div class="p-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-blue-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <h2 class="text-2xl font-bold text-gray-800">High Loan Amount</h2>
+                        <p class="text-gray-600 my-4">For loan amounts greater than ₹1 Crore, please visit your nearest branch for assistance.</p>
+                        <button type="button" class="close-btn-styled w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg" data-modal="loan-status-modal">Close</button>
+                    </div>`;
+                openModal('loan-status-modal');
+                statusContent.querySelector('.close-btn-styled').onclick = () => closeModal('loan-status-modal');
+                return;
+            }
+
+            closeModal('loan-modal');
+            const statusContent = document.getElementById('loan-status-content');
+            statusContent.innerHTML = `<div class="flex flex-col items-center justify-center p-4"><div class="loader" style="width: 50px; height: 50px; border-width: 5px;"></div><p class="mt-4 text-lg font-medium text-gray-700">Processing Application...</p></div>`;
+            openModal('loan-status-modal');
+            setTimeout(() => {
+                statusContent.innerHTML = `<div class="p-4"><svg class="w-20 h-20 text-green-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><h2 class="text-2xl font-bold text-gray-800">Congratulations!</h2><p class="text-gray-600 my-4">Your Loan is approved! Amount credited to your Bharat Bank Account.</p><button type="button" class="close-btn-styled w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg" data-modal="loan-status-modal">Close</button></div>`;
+                statusContent.querySelector('.close-btn-styled').onclick = () => closeModal('loan-status-modal');
+            }, 2500);
+        });
+
+        // Refer Modal
+        const referContent = document.getElementById('refer-content');
+        function showReferForm() {
+            referContent.innerHTML = `
+                <div class="text-center">
+                    <img src="https://placehold.co/150x150/E0F2FE/0284C7?text=📱" alt="iPhone" class="mx-auto rounded-full mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Refer & Win!</h2>
+                    <p class="text-gray-600 mt-2 mb-6">Refer two friends to open an account and get a chance to win an <span class="font-semibold text-blue-600">iPhone 16 Max Pro</span>.</p>
+                </div>
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="font-semibold text-gray-700 border-b pb-2 mb-3">Referral 1</h3>
+                        <div class="grid grid-cols-1 gap-4">
+                            <div><label class="block text-sm font-medium text-gray-700">Name</label><input type="text" id="ref1-name" class="w-full p-2 mt-1 border-2 rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Mobile</label><input type="tel" id="ref1-mobile" class="w-full p-2 mt-1 border-2 rounded-lg focus:ring-blue-500 focus:border-blue-500" maxlength="10"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-700 border-b pb-2 mb-3">Referral 2</h3>
+                         <div class="grid grid-cols-1 gap-4">
+                            <div><label class="block text-sm font-medium text-gray-700">Name</label><input type="text" id="ref2-name" class="w-full p-2 mt-1 border-2 rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Mobile</label><input type="tel" id="ref2-mobile" class="w-full p-2 mt-1 border-2 rounded-lg focus:ring-blue-500 focus:border-blue-500" maxlength="10"></div>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" id="submit-referral" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-8 hover:bg-blue-700 transition-colors">Submit Referrals</button>`;
+
+            document.getElementById('submit-referral').onclick = () => {
+                referContent.innerHTML = `
+                    <div class="text-center p-8">
+                        <div class="text-6xl mb-4">🎉</div>
+                        <h2 class="text-2xl font-bold text-gray-800">Wow! You've won an iPhone 16 Max Pro!!</h2>
+                        <p class="text-gray-600 mt-2">It will be delivered to you within 24 hours.</p>
+                    </div>`;
+                setTimeout(() => { closeModal('refer-modal'); showReferForm(); }, 3500);
+            };
+        }
+        showReferForm();
+
+        // Video KYC Simulation
+        function startVideoKYC() {
+            const kycContent = document.getElementById('video-kyc-content');
+            const setContent = (html) => kycContent.innerHTML = html;
+
+            setContent(`
+                <h2 class="text-xl font-bold text-center mb-4">Video KYC Process</h2>
+                <p class="text-center text-gray-600 mb-4">Please keep your original PAN card and a blank paper with a pen ready.</p>
+                <div class="text-center p-4 bg-gray-100 rounded-lg">Connecting to an agent...</div>
+            `);
+
+            setTimeout(() => {
+                setContent(`
+                    <h2 class="text-xl font-bold text-center mb-4">Connected to Agent</h2>
+                    <div class="w-full h-48 bg-gray-800 rounded-lg flex items-center justify-center text-white mb-4">Simulated Video Feed</div>
+                    <p class="text-center font-medium text-blue-700 p-3 bg-blue-100 rounded-lg">Agent: "Hello! Please show your PAN card to the camera."</p>
+                `);
+            }, 3000);
+
+            setTimeout(() => {
+                 setContent(`
+                    <h2 class="text-xl font-bold text-center mb-4">Connected to Agent</h2>
+                    <div class="w-full h-48 bg-gray-800 rounded-lg flex items-center justify-center text-white mb-4">Simulated Video Feed</div>
+                    <p class="text-center font-medium text-blue-700 p-3 bg-blue-100 rounded-lg">Agent: "Thank you. Now, please sign on the blank paper and show it."</p>
+                `);
+            }, 8000);
+
+            setTimeout(() => {
+                setContent(`
+                    <div class="flex flex-col items-center justify-center p-4">
+                        <div class="loader" style="width: 50px; height: 50px; border-width: 5px;"></div>
+                        <p class="mt-4 text-lg font-medium text-gray-700">Verifying your details. Please wait...</p>
+                    </div>
+                `);
+            }, 13000);
+            
+            setTimeout(() => {
+                 setContent(`
+                    <div class="text-center p-4">
+                        <svg class="w-20 h-20 text-green-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <h2 class="text-2xl font-bold text-gray-800">Video KYC Completed!</h2>
+                        <p class="text-gray-600 mt-2">Your account is now fully active.</p>
+                    </div>
+                 `);
+                 const kycBtn = document.getElementById('video-kyc-btn');
+                 kycBtn.textContent = 'Video KYC Completed';
+                 kycBtn.disabled = true;
+                 kycBtn.classList.replace('bg-orange-500', 'bg-green-600');
+                 kycBtn.classList.add('cursor-not-allowed');
+            }, 16000);
+
+            setTimeout(() => {
+                closeModal('video-kyc-modal');
+            }, 18000);
+        }
+
+        // Initialize
+        showStep(0);
+    </script>
+
+</body>
+</html>
